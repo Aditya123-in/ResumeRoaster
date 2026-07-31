@@ -1,6 +1,6 @@
 # Resume Roaster
 
-AI-powered resume feedback app built with Next.js 14, Prisma, NextAuth, Tailwind CSS, and Claude.
+AI-powered resume feedback app built with Next.js 14, Prisma, NextAuth, Tailwind CSS, and gemini.
 
 ## Setup
 
