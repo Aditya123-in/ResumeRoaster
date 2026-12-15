@@ -18,6 +18,14 @@ const Header = () => {
           <Link href="/upload" className="text-sm font-medium text-gray-600 hover:text-brand-600">
             Roast My Resume
           </Link>
+          <Link href="/interview" className="text-sm font-medium text-gray-600 hover:text-brand-600">
+            Mock Interview
+          </Link>
+          {session && (
+            <Link href="/interviews" className="text-sm font-medium text-gray-600 hover:text-brand-600">
+              My Interviews
+            </Link>
+          )}
           {session ? (
             <div className="flex items-center gap-3">
               {session.user?.image && (
