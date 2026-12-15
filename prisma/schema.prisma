@@ -17,6 +17,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   roasts        Roast[]
+  interviews    Interview[]
 }
 
 model Account {
@@ -65,4 +66,45 @@ model Roast {
   weaknesses             String[]
   improvementSuggestions String[]
   createdAt              DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// ---------- Mock interviews ----------
+
+model Interview {
+  id             String          @id @default(cuid())
+  userId         String?
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  jobDescription String          @db.Text
+  resumeText     String          @db.Text
+  plan           Json            // { role, questions: [{ category, question, expectedPoints }] }
+  settings       Json            // { questionCount, difficulty }
+  status         String          @default("in_progress") // in_progress | completed
+  currentIndex   Int             @default(0)
+  followUpsUsed  Int             @default(0)
+  overallScore   Int?
+  results        Json?           // per-question scores, computed in code
+  report         Json?           // summary, strengths, weak topics, sample answer (LLM)
+  createdAt      DateTime        @default(now())
+  completedAt    DateTime?
+  turns          InterviewTurn[]
+
+  @@index([userId, createdAt])
+}
+
+model InterviewTurn {
+  id            String    @id @default(cuid())
+  interviewId   String
+  interview     Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  questionIndex Int
+  kind          String    // main | follow_up
+  category      String    // project | technical | behavioral
+  question      String    @db.Text
+  answer        String?   @db.Text
+  evaluation    Json?     // { scores: { correctness, depth, clarity }, feedback, followUp }
+  createdAt     DateTime  @default(now())
+  answeredAt    DateTime?
+
+  @@index([interviewId, createdAt])
 }
