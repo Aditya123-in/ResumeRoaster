@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSession, signIn } from 'next-auth/react';
 import Link from 'next/link';
 import Header from '../components/Header';
 import UploadDropzone from '../components/UploadDropzone';
@@ -6,6 +7,7 @@ import ScoreCircle from '../components/ScoreCircle';
 import FeedbackCard from '../components/FeedbackCard';
 
 export default function UploadPage() {
+  const { data: session } = useSession();
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState(null);
   const [jobDescription, setJobDescription] = useState('');
@@ -151,6 +153,18 @@ export default function UploadPage() {
                 >
                   View saved feedback →
                 </Link>
+              )}
+              {session ? (
+                <Link href="/roasts" className="mt-2 text-xs text-gray-500 hover:underline">
+                  Saved to My Roasts
+                </Link>
+              ) : (
+                <p className="mt-2 text-center text-xs text-gray-500">
+                  <button type="button" onClick={() => signIn('google')} className="text-brand-600 hover:underline">
+                    Sign in
+                  </button>{' '}
+                  to keep a history of your roasts. As a guest, save the link above to come back to this feedback.
+                </p>
               )}
             </div>
 
