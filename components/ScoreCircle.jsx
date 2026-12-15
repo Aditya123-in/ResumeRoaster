@@ -1,6 +1,6 @@
 import React from 'react';
 
-const ScoreCircle = ({ score = 0 }) => {
+const ScoreCircle = ({ score = 0, label = 'Match Score' }) => {
   const normalized = Math.min(100, Math.max(0, score));
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
@@ -44,7 +44,7 @@ const ScoreCircle = ({ score = 0 }) => {
           </span>
         </div>
       </div>
-      <p className="mt-2 text-sm font-medium text-gray-600">Match Score</p>
+      <p className="mt-2 text-sm font-medium text-gray-600">{label}</p>
     </div>
   );
 };

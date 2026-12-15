@@ -1,53 +1,16 @@
-import formidable from 'formidable';
 import fs from 'fs/promises';
 import { getServerSession } from 'next-auth';
 import { authOptions } from './auth/[...nextauth]';
 import prisma from '../../lib/db';
 import { parsePDF } from '../../lib/pdfParser';
 import { roastResume } from '../../lib/gemini';
+import { parseForm, getFieldValue, getUploadedFile, isPdf, checkJobDescription, MAX_FILE_SIZE } from '../../lib/formUpload';
 
 export const config = {
   api: {
     bodyParser: false,
   },
 };
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const MIN_JOB_DESC_LENGTH = 20;
-const MAX_JOB_DESC_LENGTH = 10000;
-
-function parseForm(req) {
-  return new Promise((resolve, reject) => {
-    const form = formidable({
-      maxFileSize: MAX_FILE_SIZE,
-      maxFiles: 1,
-      allowEmptyFiles: false,
-    });
-
-    form.parse(req, (err, fields, files) => {
-      if (err) reject(err);
-      else resolve({ fields, files });
-    });
-  });
-}
-
-function getFieldValue(fields, name) {
-  const value = fields[name];
-  if (Array.isArray(value)) return value[0]?.trim() ?? '';
-  return value?.trim() ?? '';
-}
-
-function getUploadedFile(files) {
-  const file = files.resume ?? files.file;
-  if (!file) return null;
-  return Array.isArray(file) ? file[0] : file;
-}
-
-function isPdf(mimetype, filename) {
-  const allowed = ['application/pdf', 'application/x-pdf'];
-  if (allowed.includes(mimetype)) return true;
-  return filename?.toLowerCase().endsWith('.pdf');
-}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -67,16 +30,9 @@ export default async function handler(req, res) {
     const { fields, files } = await parseForm(req);
     const jobDescription = getFieldValue(fields, 'jobDescription');
 
-    if (!jobDescription || jobDescription.length < MIN_JOB_DESC_LENGTH) {
-      return res.status(400).json({
-        error: `Job description is required (minimum ${MIN_JOB_DESC_LENGTH} characters)`,
-      });
-    }
-
-    if (jobDescription.length > MAX_JOB_DESC_LENGTH) {
-      return res.status(400).json({
-        error: `Job description must be under ${MAX_JOB_DESC_LENGTH} characters`,
-      });
+    const jdError = checkJobDescription(jobDescription);
+    if (jdError) {
+      return res.status(400).json({ error: jdError });
     }
 
     const uploadedFile = getUploadedFile(files);
