@@ -13,8 +13,8 @@ const UploadDropzone = ({ file, onFileSelect, disabled }) => {
         return;
       }
 
-      if (selectedFile.size > 5 * 1024 * 1024) {
-        onFileSelect(null, 'File must be under 5 MB');
+      if (selectedFile.size > 4 * 1024 * 1024) {
+        onFileSelect(null, 'File must be under 4 MB');
         return;
       }
 
@@ -93,7 +93,7 @@ const UploadDropzone = ({ file, onFileSelect, disabled }) => {
           <p className="text-sm font-medium text-gray-700">
             Drag & drop your resume PDF here
           </p>
-          <p className="mt-1 text-xs text-gray-500">or click to browse (max 5 MB)</p>
+          <p className="mt-1 text-xs text-gray-500">or click to browse (max 4 MB)</p>
         </>
       )}
     </div>
