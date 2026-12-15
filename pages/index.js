@@ -12,8 +12,8 @@ export default function Home() {
           <span className="text-brand-600">Roasted</span>
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-lg text-gray-600">
-          Upload your resume, paste a job description, and let Gemini give you honest,
-          actionable feedback on how well you match the role.
+          Upload your resume, paste a job description, and get honest feedback on how well you
+          match the role. Then practise with an AI mock interview based on your own projects.
         </p>
         <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <Link
@@ -21,6 +21,12 @@ export default function Home() {
             className="rounded-xl bg-brand-600 px-8 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
           >
             Roast My Resume
+          </Link>
+          <Link
+            href="/interview"
+            className="rounded-xl border border-brand-600 bg-white px-8 py-3 text-sm font-semibold text-brand-600 shadow-sm hover:bg-brand-50"
+          >
+            Start a Mock Interview
           </Link>
         </div>
         <div className="mt-16 grid gap-6 text-left sm:grid-cols-3">

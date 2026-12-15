@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import prisma from '../../lib/db';
+import { currentUserId } from '../../lib/interview/http.js';
 import Header from '../../components/Header';
 import ScoreCircle from '../../components/ScoreCircle';
 import FeedbackCard from '../../components/FeedbackCard';
@@ -52,12 +53,14 @@ export default function FeedbackPage({ roast, error }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, req, res }) {
   try {
+    const userId = await currentUserId(req, res);
     const roast = await prisma.roast.findUnique({
       where: { id: params.id },
       select: {
         id: true,
+        userId: true,
         score: true,
         strengths: true,
         weaknesses: true,
@@ -66,16 +69,19 @@ export async function getServerSideProps({ params }) {
       },
     });
 
-    if (!roast) {
+    // A signed-in user's roasts are private to them. Guest roasts can only be
+    // reached through their unguessable link.
+    if (!roast || (roast.userId && roast.userId !== userId)) {
       return {
         props: { roast: null, error: 'Feedback not found.' },
       };
     }
 
+    const { userId: _owner, ...publicRoast } = roast;
     return {
       props: {
         roast: {
-          ...roast,
+          ...publicRoast,
           createdAt: roast.createdAt.toISOString(),
         },
         error: null,
